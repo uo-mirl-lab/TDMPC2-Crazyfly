@@ -2,7 +2,7 @@
 
 From the repository root:
 
-    .venv/bin/python 5_testing/render_flights.py 6_models/delay4_w256_seed03 --lag 3 --out outputs/delay4.mp4
+    .venv/bin/python 5_testing/render_flights.py 6_trained_models/delay4_w256_seed03 --lag 3 --out outputs/delay4.mp4
 
 Each start is one panel of the video (up to 4, in a 2 x 2 grid). The flights
 are flown as in the tests (task_eval.py: deterministic planning, same sensor noise for a given --seed), then replayed in MuJoCo's

@@ -1,4 +1,4 @@
-# first_flight_medium: the model of the first real flights, Dec 7 (6_models/past/medium_w256_seed04).
+# first_flight_medium: the model of the first real flights, Dec 7 (6_trained_models/past/medium_w256_seed04).
 # It practised with almost no delay, so it bounced on the real drone.
 defaults:
   - delay4

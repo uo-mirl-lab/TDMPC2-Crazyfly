@@ -7,8 +7,8 @@ __pycache__/
 # simulated flights write their logs next to the real ones; only the real ones are kept in git
 /8_results/flights/*_sim_*
 # tests write their results inside the folder of the tested model
-/6_models/**/evaluation*/
-/6_models/**/disturbances*/
-/6_models/**/snapshot_evaluation*/
-/6_models/**/stress*/
-/6_models/**/follow_*/
+/6_trained_models/**/evaluation*/
+/6_trained_models/**/disturbances*/
+/6_trained_models/**/snapshot_evaluation*/
+/6_trained_models/**/stress*/
+/6_trained_models/**/follow_*/

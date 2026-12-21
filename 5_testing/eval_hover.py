@@ -2,7 +2,7 @@
 
 From the repository root:
 
-    .venv/bin/python 5_testing/eval_hover.py 6_models/delay4_w256_seed03
+    .venv/bin/python 5_testing/eval_hover.py 6_trained_models/delay4_w256_seed03
     .venv/bin/python 5_testing/eval_hover.py <run_dir> --starts home --flights 3
 
 The agent is rebuilt from the run's own .hydra/config.yaml and its newest

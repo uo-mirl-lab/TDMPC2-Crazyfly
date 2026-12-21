@@ -1,4 +1,4 @@
-# THE RECIPE OF THE MODEL WE USE (6_models/delay4_w256_seed03, 1.3 cm on the real drone).
+# THE RECIPE OF THE MODEL WE USE (6_trained_models/delay4_w256_seed03, 1.3 cm on the real drone).
 # Every setting is in this one file. The other recipes in this folder only list what they change.
 #
 #   .venv/bin/python 4_training/train_hover.py --config-name=delay4 seed=0
@@ -16,7 +16,7 @@ buffer_size: 1_000_000          # how many past steps are remembered
 seed_steps: 512                 # first steps use random commands
 seed_updates: 100               # learning steps on that random data before the loop starts
 
-# ---------------------------------------------------------------- the practice task (2_task/hover_task.py)
+# ---------------------------------------------------------------- the practice task (2_flight_conditions/hover_task.py)
 env:
   backend: gymnasium
   env_id: CrazyflieHover-v0
@@ -38,7 +38,7 @@ env:
     wind_max: 1.0               # steady wind 0 to 1 m/s
     motor_tau: 0.02             # motor reaction time used in the tests (s)
 
-# ---------------------------------------------------------------- the networks (3_tdmpc2/tdmpc2_jax/world_model.py)
+# ---------------------------------------------------------------- the networks (3_tdmpc2_brain/tdmpc2_jax/world_model.py)
 encoder:
   encoder_dim: 256
   num_encoder_layers: 2

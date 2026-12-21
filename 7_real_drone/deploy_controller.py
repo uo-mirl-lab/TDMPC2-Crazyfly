@@ -20,7 +20,7 @@ Observation memory (history_len > 1) and the previous-command slot follow the
 run's training options (hover_task.TaskOptions): the newest frame first, the
 first frame repeated at the start of a flight.
 
-Conventions, matching 1_simulator/crazyflie_env.py and MuJoCo's free joint:
+Conventions, matching 1_drone_physics/crazyflie_env.py and MuJoCo's free joint:
   position          m, world frame, z up
   velocity          m/s, world frame        (Crazyflie stateEstimate.vx/vy/vz)
   quaternion        w, x, y, z, body to world (Crazyflie logs qx, qy, qz, qw)
@@ -77,7 +77,7 @@ class DroneState:
 
 
 def rotation_matrix(q):
-    """Same formula as 1_simulator/math_utils.quat_to_rotation_matrix, quaternion w, x, y, z."""
+    """Same formula as 1_drone_physics/math_utils.quat_to_rotation_matrix, quaternion w, x, y, z."""
     w, x, y, z = q
     return np.array([
         [1 - 2 * (y**2 + z**2), 2 * (x * y - z * w), 2 * (x * z + y * w)],

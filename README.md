@@ -14,17 +14,25 @@ The folders are numbered in the order the project works.
 
 | Folder | What it is | Main file |
 |---|---|---|
-| `1_simulator/` | The virtual drone: physics, reward, what the drone senses (the lab's code) | `crazyflie_env.py` |
-| `2_task/` | The exercise: random starts, random physics, delay, wind, and the drone's inner controller | `hover_task.py` |
-| `3_tdmpc2/` | The learning algorithm: networks, planner, learning rule, training loop | `tdmpc2_jax/tdmpc2.py` |
+| `1_drone_physics/` | The virtual drone: physics, reward, what the drone senses (the lab's code) | `crazyflie_env.py` |
+| `2_flight_conditions/` | What makes each flight different and realistic: random starts, weight, wind and delay, plus a copy of the drone's inner controller | `hover_task.py` |
+| `3_tdmpc2_brain/` | The learning algorithm: networks, planner, learning rule, training loop | `tdmpc2_jax/tdmpc2.py` |
 | `4_training/` | Start a training. `configs/` holds the settings, `narval/` the cluster scripts | `train_hover.py` |
 | `5_testing/` | Test a trained model: normal, hard and moving-target tests, speed | `task_eval.py` |
-| `6_models/` | The trained models: the one we use, the best in simulation, the past ones | `README.md` |
+| `6_trained_models/` | The trained models: the one we use, the best in simulation, the past ones | `README.md` |
 | `7_real_drone/` | Fly the real Crazyflie with OptiTrack | `fly_tdmpc2.py` |
-| `8_results/` | Logs of every real flight, reports, videos | `README.md` |
+| `8_results/` | Logs of every real flight, test scores, videos | `README.md` |
 | `checks/` | Automatic checks of the task and the controller | |
 
-For a guided walk through the code, read **[CODE_TOUR.md](CODE_TOUR.md)**.
+**Guides**
+
+| Guide | What it explains |
+|---|---|
+| [HOW_TO_RUN.md](HOW_TO_RUN.md) | Everything from beginning to end: install, simulate, train, test, fly |
+| [CODE_TOUR.md](CODE_TOUR.md) | How the code works, folder by folder |
+| [4_training/narval/README.md](4_training/narval/README.md) | Training on the Narval supercomputer |
+| [7_real_drone/OPTITRACK.md](7_real_drone/OPTITRACK.md) | The cameras: what they do, how to set them up |
+| [7_real_drone/FLIGHT_DAY.md](7_real_drone/FLIGHT_DAY.md) | The flight, step by step |
 
 ## Install
 
@@ -68,14 +76,14 @@ bash 4_training/narval/launch.sh delay4
 
 Starting the same command again continues from the last checkpoint of that folder.
 
-**3. Test a trained model** (any folder of `6_models/` or `outputs/`)
+**3. Test a trained model** (any folder of `6_trained_models/` or `outputs/`)
 
 ```bash
-.venv/bin/python 5_testing/task_eval.py   6_models/delay4_w256_seed03 --final   # normal tests
-.venv/bin/python 5_testing/stress_eval.py 6_models/delay4_w256_seed03           # hard tests
-.venv/bin/python 5_testing/follow_eval.py 6_models/delay4_w256_seed03           # real delay, still and moving targets
+.venv/bin/python 5_testing/task_eval.py   6_trained_models/delay4_w256_seed03 --final   # normal tests
+.venv/bin/python 5_testing/stress_eval.py 6_trained_models/delay4_w256_seed03           # hard tests
+.venv/bin/python 5_testing/follow_eval.py 6_trained_models/delay4_w256_seed03           # real delay, still and moving targets
 JAX_PLATFORMS=cpu .venv/bin/python 5_testing/bench_latency.py                   # time per decision on this computer
-.venv/bin/python 5_testing/render_flights.py 6_models/delay4_w256_seed03 --lag 3 --out outputs/delay4.mp4   # video
+.venv/bin/python 5_testing/render_flights.py 6_trained_models/delay4_w256_seed03 --lag 3 --out outputs/delay4.mp4   # video
 ```
 
 **4. Fly the real drone** (with the lab's approval; read `7_real_drone/FLIGHT_DAY.md` first)
@@ -101,11 +109,11 @@ as a dry run (motors never start), then for real:
 
 ## Where the code comes from
 
-- `1_simulator/`, `ppo_training.py` and `training_plots.py`: the lab's code
+- `1_drone_physics/`, `ppo_training.py` and `training_plots.py`: the lab's code
   ([uo-mirl-lab/multi-agentCrazyflieLift](https://github.com/uo-mirl-lab/multi-agentCrazyflieLift),
   Michael O'Sullivan and Aydin Yalcinkaya). The drone model in `assets_mjx/` has its own licence file.
 - `mocap_stream.py` and `motive_frame.py`: the lab's MAPPO team (Shazia Dewan et al.).
-- `3_tdmpc2/`: [ShaneFlandermeyer/tdmpc2-jax](https://github.com/ShaneFlandermeyer/tdmpc2-jax), commit
+- `3_tdmpc2_brain/`: [ShaneFlandermeyer/tdmpc2-jax](https://github.com/ShaneFlandermeyer/tdmpc2-jax), commit
   `5b05ff4`, MIT licence (`UPSTREAM_LICENSE`). Changed here: learning-rate decay, training from many
   drones at once, resuming, snapshots, test flights during training, and optional fixes that are off.
 - The task, the inner controller, the tests, the flight script and the flight page were written for this project.

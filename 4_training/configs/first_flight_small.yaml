@@ -1,4 +1,4 @@
-# first_flight_small: the smaller model of Dec 7 (6_models/past/small_w128_seed03).
+# first_flight_small: the smaller model of Dec 7 (6_trained_models/past/small_w128_seed03).
 defaults:
   - first_flight_medium
   - _self_

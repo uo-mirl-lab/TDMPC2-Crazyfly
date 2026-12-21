@@ -7,35 +7,35 @@ A walk through the code in the order the project works. About 15 minutes.
 ```
  TRAINING (GPU, about 1 million steps)
 
-   4_training/configs/delay4.yaml          the settings
+   4_training/configs/delay4.yaml             the settings
               |
-   4_training/train_hover.py               start
+   4_training/train_hover.py                  start
               |
-   3_tdmpc2/tdmpc2_jax/train.py            the loop:
+   3_tdmpc2_brain/tdmpc2_jax/train.py         the loop:
               |
-              |--> 1. agent.act()           plan a command         3_tdmpc2/.../tdmpc2.py
-              |--> 2. env.step()            16 drones move 0.02 s   2_task/hover_task.py
-              |                                 inner controller    2_task/rate_control.py
-              |                                 physics + reward    1_simulator/crazyflie_env.py
-              |--> 3. replay_buffer.insert() remember it            3_tdmpc2/.../data/
-              |--> 4. agent.update()        learn from the memory   3_tdmpc2/.../tdmpc2.py
+              |--> 1. agent.act()           plan a command          3_tdmpc2_brain/.../tdmpc2.py
+              |--> 2. env.step()            16 drones move 0.02 s   2_flight_conditions/hover_task.py
+              |                                 inner controller    2_flight_conditions/rate_control.py
+              |                                 physics + reward    1_drone_physics/crazyflie_env.py
+              |--> 3. replay_buffer.insert() remember it            3_tdmpc2_brain/.../data/
+              |--> 4. agent.update()        learn from the memory   3_tdmpc2_brain/.../tdmpc2.py
               v
-   6_models/delay4_w256_seed03             the trained model
+   6_trained_models/delay4_w256_seed03        the trained model
 
  REAL FLIGHT (laptop, 50 times per second)
 
-   OptiTrack (position) + gyro (radio)     7_real_drone/mocap_stream.py, motive_frame.py
+   OptiTrack (position) + gyro (radio)        7_real_drone/mocap_stream.py, motive_frame.py
               |
    build the same 31 numbers as in training   7_real_drone/deploy_controller.py
               |
-   agent.act() with a smaller planner      3_tdmpc2/.../tdmpc2.py   (the same code as in training)
+   agent.act() with a smaller planner         3_tdmpc2_brain/.../tdmpc2.py   (the same code as in training)
               |
-   thrust + 3 turn speeds over the radio   7_real_drone/fly_tdmpc2.py
+   thrust + 3 turn speeds over the radio      7_real_drone/fly_tdmpc2.py
               |
    the drone's own controller drives the 4 motors
 ```
 
-## Stop 1. The virtual drone: `1_simulator/crazyflie_env.py`
+## Stop 1. The virtual drone: `1_drone_physics/crazyflie_env.py`
 
 Open `step()`. It moves the drone by 0.02 s (10 physics steps of 0.002 s) and gives the reward:
 
@@ -58,7 +58,7 @@ Then `_get_obs()`: the 31 numbers the drone senses, with sensor noise added.
 
 `constants.py` holds the target (0, 0, 1 m) and the reward weights. This folder is the lab's code, unchanged.
 
-## Stop 2. The exercise: `2_task/`
+## Stop 2. The flight conditions: `2_flight_conditions/`
 
 **`hover_task.py`** turns the virtual drone into a training exercise.
 
@@ -75,7 +75,7 @@ accepts exactly these commands over the radio, so the model can be moved to it w
 **`crazyflie_hover.py`** chooses the random start positions (`sample_training_start()`). One corner is never
 used in training, so it can be used to test new places.
 
-## Stop 3. The brain: `3_tdmpc2/tdmpc2_jax/`
+## Stop 3. The brain: `3_tdmpc2_brain/tdmpc2_jax/`
 
 **`world_model.py`**: the networks.
 
@@ -121,9 +121,9 @@ testing and flying all call it.
 
 Success = no crash and an average error under 10 cm over the last 2 seconds (`hover_eval.py`).
 
-## Stop 6. The models: `6_models/`
+## Stop 6. The models: `6_trained_models/`
 
-See [6_models/README.md](6_models/README.md). Each folder holds the trained weights (`checkpoint/`) and the
+See [6_trained_models/README.md](6_trained_models/README.md). Each folder holds the trained weights (`checkpoint/`) and the
 exact settings used (`.hydra/config.yaml`).
 
 ## Stop 7. The real drone: `7_real_drone/`

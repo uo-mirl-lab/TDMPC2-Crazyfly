@@ -1,4 +1,4 @@
-# sim_champion: best model in the simulator (6_models/sim_champion_w512_seed04).
+# sim_champion: best model in the simulator (6_trained_models/sim_champion_w512_seed04).
 # Larger network, wider random physics. Its planner is too slow for the laptop.
 defaults:
   - delay4

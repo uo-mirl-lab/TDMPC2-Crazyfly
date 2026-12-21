@@ -1,12 +1,14 @@
 # Flight day: TD-MPC2 on the real Crazyflie with OptiTrack
 
-Script: `fly_tdmpc2.py` (this folder). Models: `6_models/`
+Script: `fly_tdmpc2.py` (this folder). Models: `6_trained_models/`
 - **`delay4` (default): the model we use**, trained with the real delay. Small planner, about
   11-13 ms per decision. Hovered at 1.3 cm on the real drone; also the model for paths.
 - `follow4`: following a moving object (in simulation better than delay4 only at about 1 m/s).
 - `medium`, `small`: the first flights of Dec 7 (they bounce on the real drone).
 
-Lab reports: `8_results/reports/FLIGHT_DAY_2026-12-07.md` and `FLIGHT_DAY_2026-12-08.md`.
+Logs of the past flights: `8_results/flights/`.
+
+New to the cameras? Read [OPTITRACK.md](OPTITRACK.md) first.
 
 Run everything from the repo root with `.venv/bin/python`.
 

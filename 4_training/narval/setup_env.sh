@@ -25,5 +25,17 @@ $RUN ~/envs/tdmpc2-ct/bin/pip install --upgrade pip
 # both machines can be compared directly.
 $RUN ~/envs/tdmpc2-ct/bin/pip install -r 4_training/narval/requirements-lock.txt
 
-$RUN ~/envs/tdmpc2-ct/bin/python -c "import jax, mujoco; print('jax', jax.__version__, '| mujoco', mujoco.__version__)"
-echo "Environment ready: ~/envs/tdmpc2-ct (run it with cluster/python.sh)"
+# mujoco_playground needs the MuJoCo robot library and downloads it with git the first time. The container
+# has no git and the compute nodes have no internet, so it is downloaded here, in the version it asks for.
+LIBRARY=~/envs/tdmpc2-ct/lib/python3.11/site-packages/mujoco_playground/external_deps/mujoco_menagerie
+if [ ! -d "$LIBRARY" ]; then
+  rm -rf "$LIBRARY.part"
+  git init -q "$LIBRARY.part"
+  git -C "$LIBRARY.part" fetch -q --depth 1 https://github.com/deepmind/mujoco_menagerie.git \
+    14ceccf557cc47240202f2354d684eca58ff8de4
+  git -C "$LIBRARY.part" checkout -q FETCH_HEAD
+  mv "$LIBRARY.part" "$LIBRARY"
+fi
+
+$RUN ~/envs/tdmpc2-ct/bin/python -c "import jax, mujoco, mujoco_playground; print('jax', jax.__version__, '| mujoco', mujoco.__version__)"
+echo "Environment ready: ~/envs/tdmpc2-ct (run it with 4_training/narval/python.sh)"

@@ -7,9 +7,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-FOLDERS = ["1_simulator", "2_task", "3_tdmpc2", "4_training", "5_testing", "5_testing/baselines", "7_real_drone"]
+FOLDERS = ["1_drone_physics", "2_flight_conditions", "3_tdmpc2_brain", "4_training", "5_testing", "5_testing/baselines", "7_real_drone"]
 CONFIGS = ROOT / "4_training" / "configs"     # training recipes
-MODELS = ROOT / "6_models"                    # trained models
+MODELS = ROOT / "6_trained_models"            # trained models
 FLIGHTS = ROOT / "8_results" / "flights"      # logs of every flight
 
 for folder in reversed(FOLDERS):

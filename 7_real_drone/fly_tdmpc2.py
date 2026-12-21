@@ -42,7 +42,7 @@ from scipy.spatial.transform import Rotation as R  # noqa: E402
 
 from motive_frame import motive_to_policy_position, motive_to_policy_quaternion  # noqa: E402
 
-MODELS = {   # see 6_models/README.md
+MODELS = {   # see 6_trained_models/README.md
     "delay4": setup_paths.MODELS / "delay4_w256_seed03",          # the model we use: trained with delays of 0-80 ms
     "follow4": setup_paths.MODELS / "follow4_w256_seed04",        # delay4's recipe + moving targets
     "medium": setup_paths.MODELS / "past/medium_w256_seed04",     # first flights (Dec 7): delays of 0-20 ms only
