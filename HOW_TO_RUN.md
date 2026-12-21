@@ -7,6 +7,7 @@ Start at step 1 and follow the steps in order. Every command is run from the mai
 | Install | Step 1 | internet, once |
 | See the drone fly in the simulator | Step 2 | any computer |
 | Train a model | Step 3 | an NVIDIA GPU |
+| Train with my own settings | Step 3, "Train something new" | an NVIDIA GPU |
 | Test a model | Step 4 | an NVIDIA GPU |
 | Fly my new model in the simulator | Step 5 | any computer |
 | Train on the Narval supercomputer | Step 6 | an Alliance account |
@@ -77,9 +78,47 @@ To see why the delay matters, fly the first model the same way. It ends with `FA
 **To follow the progress**, open `learning_curve.csv` in the model's folder. Every 25,000 steps it gets the results of
 21 test flights. The column `late_error_m` is the distance to the target in metres, and it should go down.
 
-**To change a setting**, copy `4_training/configs/delay4.yaml`, give it a new name, edit it, and use that name
-in `--config-name`. For a small change you can also write it on the command line, for example
-`env.task.wind_max=2.0`.
+### Train something new, with your own settings
+
+Most changes need no code, only one small settings file. Example: stronger wind and bigger weight changes.
+
+**1. Add a file** `4_training/configs/windy.yaml`. Write only what changes, the rest comes from `delay4`:
+
+```yaml
+defaults:
+  - delay4        # start from the model we use
+  - _self_        # then apply the changes below
+
+env:
+  task:
+    wind_max: 3.0              # was 1.0 m/s
+    mass_range: [0.85, 1.15]   # was 5 %, now 15 %
+```
+
+**2. Train it**, using the name of the file:
+
+```bash
+.venv/bin/python 4_training/train_hover.py --config-name=windy seed=0 hydra.run.dir=outputs/windy/seed_00
+```
+
+**3. Test it and watch it fly** with steps 4 and 5, using the folder `outputs/windy/seed_00`.
+
+What to change, and where:
+
+| I want to change | Where |
+|---|---|
+| Wind, weight, delay, motors | settings file, `env: task:` |
+| Number of drones at once | settings file, `env: num_envs` |
+| Length of the training | settings file, `max_steps`, and the same number in `world_model: lr_decay_total_steps` |
+| Size of the networks | settings file, `encoder: encoder_dim` and `world_model: latent_dim` (bigger is slower to fly) |
+| How much it plans | settings file, `tdmpc2: population_size` and `horizon` |
+| The reward | code, `1_drone_physics/constants.py` and `crazyflie_env.py` |
+| A new kind of task or disturbance | code, `2_flight_conditions/hover_task.py` |
+| The learning algorithm | code, `3_tdmpc2_brain/tdmpc2_jax/` |
+
+`delay4.yaml` lists every setting with a comment. `follow4.yaml` is a real example: `delay4` with a target that moves.
+For a quick try, a setting can also go at the end of the training command, for example `env.task.wind_max=2.0`.
+After changing the code, run the scripts in `checks/`.
 
 ## Step 4. Test a model
 
