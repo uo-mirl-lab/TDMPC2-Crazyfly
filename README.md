@@ -55,7 +55,7 @@ Run everything from the root of the repository.
 **2. Train**
 
 ```bash
-# quick check that training works
+# quick check that training works (about 4 minutes on an RTX 3060)
 .venv/bin/python 4_training/train_hover.py --config-name=delay4 max_steps=4096 eval_interval_steps=2048 hydra.run.dir=outputs/quick_check
 
 # a full training: 1 million steps
@@ -75,6 +75,7 @@ Starting the same command again continues from the last checkpoint of that folde
 .venv/bin/python 5_testing/stress_eval.py 6_models/delay4_w256_seed03           # hard tests
 .venv/bin/python 5_testing/follow_eval.py 6_models/delay4_w256_seed03           # real delay, still and moving targets
 JAX_PLATFORMS=cpu .venv/bin/python 5_testing/bench_latency.py                   # time per decision on this computer
+.venv/bin/python 5_testing/render_flights.py 6_models/delay4_w256_seed03 --lag 3 --out outputs/delay4.mp4   # video
 ```
 
 **4. Fly the real drone** (with the lab's approval; read `7_real_drone/FLIGHT_DAY.md` first)
@@ -109,6 +110,6 @@ as a dry run (motors never start), then for real:
   drones at once, resuming, snapshots, test flights during training, and optional fixes that are off.
 - The task, the inner controller, the tests, the flight script and the flight page were written for this project.
 
-The full history (about 500 trainings, every analysis script, the talk and the lab's multi-drone work)
+The full history (more than 500 trainings, every analysis script, the talk and the lab's multi-drone work)
 is on the branch `research/batch3-small-dr`. This branch only holds what is needed to understand, train,
 test and fly the final models.

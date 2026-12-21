@@ -153,7 +153,7 @@ shown. That is how it flies to other points and follows an object without new tr
 # 3. replay the real flights in the browser (http://127.0.0.1:8050)
 .venv/bin/python 7_real_drone/flight_ui.py
 
-# 4. show that training runs
+# 4. show that training runs (about 4 minutes; delete outputs/quick_check before doing it again)
 .venv/bin/python 4_training/train_hover.py --config-name=delay4 max_steps=4096 eval_interval_steps=2048 hydra.run.dir=outputs/quick_check
 ```
 

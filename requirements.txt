@@ -23,3 +23,5 @@ pandas
 # Videos (render_flights.py)
 pillow==12.3.0
 imageio-ffmpeg
+# Used by the lab's plotting helper (PPO baseline)
+ipython==9.17.1

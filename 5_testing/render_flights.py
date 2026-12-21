@@ -2,12 +2,10 @@
 
 From the repository root:
 
-    .venv/bin/python 5_testing/render_flights.py <run_dir> --snapshot 1000000 \\
-        --starts train_area/00 held_out/00 outside/00 home --out videos/agent.mp4
+    .venv/bin/python 5_testing/render_flights.py 6_models/delay4_w256_seed03 --lag 3 --out outputs/delay4.mp4
 
 Each start is one panel of the video (up to 4, in a 2 x 2 grid). The flights
-are flown exactly as in the tests (hover_eval.FlightTester: deterministic
-planning, same sensor noise for a given --seed), then replayed in MuJoCo's
+are flown as in the tests (task_eval.py: deterministic planning, same sensor noise for a given --seed), then replayed in MuJoCo's
 renderer: the drone, its path so far (blue dots), the target (red) and the
 10 cm success zone around it (green). --no-mpc flies the policy network alone.
 
@@ -38,47 +36,41 @@ from PIL import Image, ImageDraw, ImageFont
 
 from constants import TARGET_POS
 from eval_hover import load_agent
-from hover_eval import CONTROL_DT, TEST_SETS, TEST_STARTS, TOLERANCE_M, FlightTester, resolve_starts
-from crazyflie_hover import ACTION_HIGH, ACTION_LOW, place_drone
+from hover_eval import CONTROL_DT, TEST_SETS, TEST_STARTS, TOLERANCE_M, resolve_starts
+from hover_task import HoverTask, nominal_dynamics, to_drone_units
+from task_eval import run_options
 
 PANEL_W, PANEL_H = 480, 360
 TRAIL_EVERY = 4            # one path dot every 4 steps (0.08 s)
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
 
-class RecordingTester(FlightTester):
-    """FlightTester that also keeps the full simulator pose (position and
-    orientation) of every step, for replay in the renderer."""
+class Recorder:
+    """Flies the model on its own task (hover_task.HoverTask) and keeps the full
+    pose (position and orientation) of every step, for replay in the renderer."""
 
-    def _fly_batch(self, agent, reset_keys, starts, targets, plan_key):
-        def start_flight(key, start, target):
-            state = self.drone.reset(key, random_reset=False, target=target)
-            return place_drone(self.drone, state, start, target)
+    def __init__(self, options, mpc=True, flight_steps=500):
+        self.task, self.mpc, self.flight_steps = HoverTask(options), mpc, flight_steps
+        self.fly = jax.jit(self._fly)
 
-        states = jax.vmap(start_flight)(reset_keys, starts, targets)
-        step_all = jax.vmap(self.drone.step)
-        low, high = jnp.asarray(ACTION_LOW), jnp.asarray(ACTION_HIGH)
-        n, horizon, action_dim = len(starts), agent.horizon, agent.model.action_dim
-        plan = (jnp.zeros((n, horizon, action_dim)),
-                jnp.full((n, horizon, action_dim), agent.max_plan_std))
+    def _fly(self, agent, keys, starts, targets, dynamics, plan_key):
+        states = jax.vmap(self.task.init)(keys, starts, targets, dynamics)
+        step_all = jax.vmap(self.task.step)
+        shape = (len(starts), agent.horizon, agent.model.action_dim)
+        plan = (jnp.zeros(shape), jnp.full(shape, agent.max_plan_std))
 
         def control_step(carry, key):
             states, plan, alive = carry
             if self.mpc:
-                action, plan = agent.act(states.obs, prev_plan=plan,
-                                         deterministic=True, train=False, key=key)
+                action, plan = agent.act(states.obs, prev_plan=plan, deterministic=True, train=False, key=key)
             else:
-                action, _ = agent.act(states.obs, mpc=False,
-                                      deterministic=True, train=False, key=key)
-            command = jnp.clip(low + (action + 1.0) * 0.5 * (high - low), low, high)
-            states = step_all(states, command)
+                action, _ = agent.act(states.obs, mpc=False, deterministic=True, train=False, key=key)
+            states = step_all(states, to_drone_units(action))
             done = states.done > 0
-            record = {"qpos": states.data.qpos, "done": done, "alive": alive}
-            return (states, plan, alive & ~done), record
+            return (states, plan, alive & ~done), {"qpos": states.data.qpos, "alive": alive}
 
-        keys = jax.random.split(plan_key, self.flight_steps)
-        _, trajectory = jax.lax.scan(control_step, (states, plan, jnp.ones(n, dtype=bool)), keys)
-        return trajectory
+        carry = (states, plan, jnp.ones(len(starts), bool))
+        return jax.lax.scan(control_step, carry, jax.random.split(plan_key, self.flight_steps))[1]
 
 
 def resolve_labels(labels):
@@ -179,6 +171,7 @@ def main():
     parser.add_argument("--starts", nargs="+", default=["train_area/00", "held_out/00", "outside/00", "home"])
     parser.add_argument("--no-mpc", action="store_true", help="policy network only")
     parser.add_argument("--seed", type=int, default=0, help="sensor noise and planner randomness")
+    parser.add_argument("--lag", type=int, default=0, help="command delay in steps of 20 ms (0 to 8)")
     parser.add_argument("--title", default=None)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -186,17 +179,19 @@ def main():
         parser.error("at most 4 starts (one panel each)")
 
     agent, step, cfg = load_agent(args.run_dir, snapshot=args.snapshot)
-    tester = RecordingTester(mpc=not args.no_mpc, metric_target=bool(cfg.env.get("metric_target", False)))
+    options = run_options(cfg).nominal()
+    tester = Recorder(options, mpc=not args.no_mpc)
     starts = resolve_labels(args.starts)
     labels, coords = resolve_starts(starts)
     targets = np.tile(np.asarray(TARGET_POS, dtype=np.float32), (len(coords), 1))
     reset_key, plan_key = jax.random.split(jax.random.PRNGKey(args.seed))
-    trajectory = jax.device_get(tester._fly(agent, jax.random.split(reset_key, len(coords)),
-                                            coords, targets, plan_key))
+    dynamics = nominal_dynamics(len(coords), lag=args.lag, motor_tau=options.motor_tau)
+    trajectory = jax.device_get(tester.fly(agent, jax.random.split(reset_key, len(coords)),
+                                           coords, targets, dynamics, plan_key))
 
     rule = "policy network only" if args.no_mpc else "with planning"
     title = args.title or f"{args.run_dir.parent.name}/{args.run_dir.name}, {step // 1000}k steps, {rule}"
-    frames = render_panels(tester.drone.mj_model, np.asarray(trajectory["qpos"]),
+    frames = render_panels(tester.task.drone.mj_model, np.asarray(trajectory["qpos"]),
                            np.asarray(trajectory["alive"]), coords, np.asarray(TARGET_POS),
                            labels, title)
     print(f"Wrote {write_video(frames, args.out)} ({len(frames)} frames)")
