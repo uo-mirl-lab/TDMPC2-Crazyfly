@@ -1,0 +1,19 @@
+# first_flight_small: the smaller model of Dec 7 (6_models/past/small_w128_seed03).
+defaults:
+  - first_flight_medium
+  - _self_
+
+fresh_plan_after_reset: True
+env:
+  task:
+    obs_command: latest
+encoder:
+  encoder_dim: 128
+world_model:
+  latent_dim: 128
+  policy_adam_eps: 1e-5
+  predict_continues: True
+tdmpc2:
+  continue_loss_scale: 1.0
+  q_dropout_off: True
+  official_entropy: True

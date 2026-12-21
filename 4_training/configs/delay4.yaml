@@ -1,0 +1,101 @@
+# THE RECIPE OF THE MODEL WE USE (6_models/delay4_w256_seed03, 1.3 cm on the real drone).
+# Every setting is in this one file. The other recipes in this folder only list what they change.
+#
+#   .venv/bin/python 4_training/train_hover.py --config-name=delay4 seed=0
+
+hydra:
+  job:
+    name: ${hydra:job.config_name}_s${seed}
+  run:
+    dir: outputs/${hydra:job.config_name}/${now:%Y-%m-%d_%H-%M-%S}
+
+# ---------------------------------------------------------------- length of the run
+seed: 0
+max_steps: 1_000_000            # total practice steps, all drones together (1 step = 0.02 s)
+buffer_size: 1_000_000          # how many past steps are remembered
+seed_steps: 512                 # first steps use random commands
+seed_updates: 100               # learning steps on that random data before the loop starts
+
+# ---------------------------------------------------------------- the practice task (2_task/hover_task.py)
+env:
+  backend: gymnasium
+  env_id: CrazyflieHover-v0
+  num_envs: 16                  # drones simulated at once
+  utd_ratio: 1.0                # learning steps per new practice step
+  asynchronous: False
+  random_starts: True           # every flight starts somewhere else
+  metric_target: True           # offset to the target in metres
+  task:
+    control: rate               # commands: thrust + 3 turn speeds (what the real drone accepts)
+    rate_max: [2.0, 2.0, 2.0]   # fastest turn speed it may ask for (rad/s)
+    history_len: 5              # the model sees the last 5 moments (0.1 s)
+    # Randomised in every practice flight:
+    lag_max: 4                  # command delay 0 to 4 steps = 0 to 80 ms
+    motor_tau_range: [0.01, 0.1]     # motor reaction time 10 to 100 ms
+    torque_scale_range: [0.7, 1.4]   # strength of the drone's inner controller
+    mass_range: [0.95, 1.05]    # weight +-5 %
+    motor_range: [0.95, 1.05]   # motor strength +-5 %
+    wind_max: 1.0               # steady wind 0 to 1 m/s
+    motor_tau: 0.02             # motor reaction time used in the tests (s)
+
+# ---------------------------------------------------------------- the networks (3_tdmpc2/tdmpc2_jax/world_model.py)
+encoder:
+  encoder_dim: 256
+  num_encoder_layers: 2
+  learning_rate: 1e-4
+  tabulate: False
+
+world_model:
+  latent_dim: 256               # network width
+  value_dropout: 0.01
+  num_value_nets: 5
+  num_bins: 101
+  symlog_min: -10
+  symlog_max: 10
+  simnorm_dim: 8
+  learning_rate: 3e-4
+  max_grad_norm: 20
+  # Learning slows down over the second half of the run, to 10 % at the end.
+  lr_decay: True
+  lr_decay_total_steps: 1_000_000
+  lr_decay_start: 0.5
+  lr_decay_final: 0.1
+  dtype: float32
+  tabulate: False
+  policy_adam_eps: 1e-8
+  predict_continues: False
+
+# ---------------------------------------------------------------- the planner and the learning rule (tdmpc2.py)
+tdmpc2:
+  # Planner: imagines 128 command sequences, 3 steps ahead, and improves them 3 times.
+  horizon: 3
+  population_size: 128
+  mppi_iterations: 3
+  policy_prior_samples: 16      # of the 128, how many come from the policy network
+  num_elites: 16                # best sequences kept at each round
+  temperature: 1.0
+  min_plan_std: 0.05
+  max_plan_std: 2
+  # Learning
+  batch_size: 64
+  discount: 0.99
+  rho: 0.5
+  consistency_loss_scale: 20
+  reward_loss_scale: 0.1
+  value_loss_scale: 0.1
+  continue_loss_scale: 0.0
+  entropy_coef: 1e-4
+  tau: 0.01
+  # Optional changes toward the official TD-MPC2 code (off)
+  q_dropout_off: False
+  official_entropy: False
+fresh_plan_after_reset: False
+
+# ---------------------------------------------------------------- saving and test flights during training
+save_interval_steps: 50_000
+snapshot_interval_steps: 100_000   # keep a copy of the model every 100k steps
+log_interval_steps: 500
+eval_interval_steps: 25_000        # 21 test flights every 25k steps -> learning_curve.csv
+eval_flights: 3
+eval_flight_steps: 500
+curve_set: batch2                  # which test starts (5_testing/hover_eval.py)

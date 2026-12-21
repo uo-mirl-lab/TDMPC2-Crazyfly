@@ -1,15 +1,25 @@
-numpy==2.3.0
-mujoco==3.3.7
-gymnasium==1.2.0
-torch==2.8.0
-pandas==2.3.2
-stable_baselines3==2.7.0
-scipy==1.16.2
-tabulate==0.9.0
-pynput==1.8.1
-matplotlib==3.10.6
-cflib>=0.1.25
-jax==0.8.1
-flax==0.10.3
-cfclient==2025.9
+# Python 3.11, Linux (or WSL). The versions used for every result in this repository.
+# Simulator and learning
+mujoco==3.4.0
+mujoco-mjx==3.4.0
+playground==0.0.5
 brax==0.13.0
+jax[cuda12]==0.7.2
+flax==0.10.7
+optax==0.2.8
+orbax-checkpoint==0.12.5
+gymnasium==1.2.0
+hydra-core==1.3.2
+jaxtyping==0.3.3
+einops==0.8.1
+tensorboardX==2.6.5
+numpy==2.4.6
+scipy==1.17.1
+matplotlib==3.11.2
+# Real drone and flight deck
+cflib>=0.1.25
+flask==3.1.3
+pandas
+# Videos (render_flights.py)
+pillow==12.3.0
+imageio-ffmpeg

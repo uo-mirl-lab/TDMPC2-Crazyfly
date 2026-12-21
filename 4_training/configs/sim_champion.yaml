@@ -1,0 +1,20 @@
+# sim_champion: best model in the simulator (6_models/sim_champion_w512_seed04).
+# Larger network, wider random physics. Its planner is too slow for the laptop.
+defaults:
+  - delay4
+  - _self_
+
+env:
+  num_envs: 32
+  task:
+    lag_max: 2                  # delay 0 to 40 ms only
+    motor_tau_range: [0.01, 0.05]
+    mass_range: [0.85, 1.15]
+    motor_range: [0.9, 1.1]
+    wind_max: 3.0
+encoder:
+  encoder_dim: 512
+world_model:
+  latent_dim: 512
+tdmpc2:
+  temperature: 0.5

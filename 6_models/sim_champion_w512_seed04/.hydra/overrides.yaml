@@ -1,0 +1,11 @@
+- seed=4
+- max_steps=1000000
+- encoder.encoder_dim=512
+- world_model.latent_dim=512
+- env.num_envs=32
+- env.utd_ratio=1.0
+- seed_steps=512
+- env.task.wind_max=3.0
+- tdmpc2.temperature=0.5
+- world_model.lr_decay=True
+- world_model.lr_decay_total_steps=1000000

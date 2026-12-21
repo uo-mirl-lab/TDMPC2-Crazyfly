@@ -1,0 +1,1 @@
+Checkpoint commit was successful to /scratch/mounirz/tdmpc2/batch3/w6_combo_nofix/seed_04/checkpoint/1000000

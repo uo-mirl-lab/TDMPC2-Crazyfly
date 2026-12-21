@@ -1,0 +1,9 @@
+# follow4: delay4 + a target that moves (6_models/follow4_w256_seed04).
+defaults:
+  - delay4
+  - _self_
+
+env:
+  task:
+    target_speed_max: 1.0       # target speed up to 1 m/s
+    target_still_frac: 0.3      # 30 % of the flights keep a still target

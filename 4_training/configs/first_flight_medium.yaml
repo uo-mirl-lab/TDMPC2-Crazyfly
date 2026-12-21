@@ -1,0 +1,10 @@
+# first_flight_medium: the model of the first real flights, Dec 7 (6_models/past/medium_w256_seed04).
+# It practised with almost no delay, so it bounced on the real drone.
+defaults:
+  - delay4
+  - _self_
+
+env:
+  task:
+    lag_max: 1                  # delay 0 to 20 ms (the real drone: about 80 ms)
+    motor_tau_range: [0.01, 0.05]

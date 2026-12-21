@@ -2,7 +2,13 @@ __pycache__/
 .DS_Store
 .venv
 .vscode
-/code/src/initial_cpu_training/model_manual_step_data/
-/code/src/hardware_model_testing/cache
-/cf
 /outputs/
+/7_real_drone/cache/
+# simulated flights write their logs next to the real ones; only the real ones are kept in git
+/8_results/flights/*_sim_*
+# tests write their results inside the folder of the tested model
+/6_models/**/evaluation*/
+/6_models/**/disturbances*/
+/6_models/**/snapshot_evaluation*/
+/6_models/**/stress*/
+/6_models/**/follow_*/
