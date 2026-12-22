@@ -29,6 +29,7 @@ The folders are numbered in the order the project works.
 | Guide | What it explains |
 |---|---|
 | [HOW_TO_RUN.md](HOW_TO_RUN.md) | Everything from beginning to end: install, simulate, train, test, fly |
+| [SIGNIFICANT_CHANGES.md](SIGNIFICANT_CHANGES.md) | The changes that improved the results most, why they work, key formulas |
 | [CODE_TOUR.md](CODE_TOUR.md) | How the code works, folder by folder |
 | [4_training/narval/README.md](4_training/narval/README.md) | Training on the Narval supercomputer |
 | [7_real_drone/OPTITRACK.md](7_real_drone/OPTITRACK.md) | The cameras: what they do, how to set them up |
