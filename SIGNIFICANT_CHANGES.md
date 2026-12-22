@@ -2,7 +2,7 @@
 
 The changes that improved the results most, in order of how much they mattered. For each one: what was wrong
 before, what I changed, why it works, how much it helped and where it is in the code. Numbers are rounded
-averages over training seeds, from the final report. The **hard tests** are 20 difficult conditions fixed in
+averages over training seeds. The **hard tests** are 20 difficult conditions fixed in
 advance: strong wind, gusts, a heavier drone, weaker or slower motors, long delays.
 
 | | Change | Before → after | Setting |
