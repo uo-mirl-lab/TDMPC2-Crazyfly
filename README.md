@@ -3,7 +3,8 @@
 A small drone (Crazyflie 2) learns to fly to a point and hover there. It learns in a simulator with
 **TD-MPC2**, then the trained model flies the real drone.
 
-Mounir Zouhari, honours project, University of Ottawa. Supervisor: Prof. Colin Bellinger.
+Mounir Zouhari ([zouharimounir1@gmail.com](mailto:zouharimounir1@gmail.com)), honours project, University of Ottawa.
+Supervisor: Prof. Colin Bellinger.
 
 **Main result:** the model `delay4` hovered on the real drone with a median error of **1.3 cm**
 (one 16 s flight, Dec 8, 2026). The first model, trained without the real drone's delay, was at 8.8 cm.
@@ -119,6 +120,6 @@ as a dry run (motors never start), then for real:
   drones at once, resuming, snapshots, test flights during training, and optional fixes that are off.
 - The task, the inner controller, the tests, the flight script and the flight page were written for this project.
 
-The full history (more than 500 trainings, every analysis script, the talk and the lab's multi-drone work)
-is on the branch `research/batch3-small-dr`. This branch only holds what is needed to understand, train,
-test and fly the final models.
+This repository holds what is needed to understand, train, test and fly the final models. The full research
+history (more than 500 trainings, every analysis script and the talk) is not included; it is available from
+the author on request.

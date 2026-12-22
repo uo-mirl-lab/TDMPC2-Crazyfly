@@ -14,7 +14,7 @@ From the repository root:
 
 Writes learning_curve.csv, evaluation/ and ppo_params.pkl, the same layout as a
 TD-MPC2 run. To only test a saved policy (e.g. the lab's existing checkpoint,
-which uses raw actions; it is on the branch research/batch3-small-dr):
+which uses raw actions; it is in the lab's repository, uo-mirl-lab/multi-agentCrazyflieLift):
 
     .venv/bin/python 5_testing/baselines/ppo_hover.py --load code/rl_models/gpu/PPO_brax_model_checkpoint.pkl \
         --raw-actions --out outputs/ppo_existing_checkpoint
