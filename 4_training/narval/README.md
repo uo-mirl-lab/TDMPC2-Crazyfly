@@ -45,7 +45,7 @@ ssh narval        # password, then Duo
 On Narval, in your home folder:
 
 ```bash
-git clone --single-branch -b clean-structure https://github.com/MounirZouhari/crazyfly.git
+git clone --single-branch -b main https://github.com/MounirZouhari/crazyfly.git
 cd crazyfly
 bash 4_training/narval/setup_env.sh
 ```

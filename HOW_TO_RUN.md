@@ -25,7 +25,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 Close the terminal and open it again, then:
 
 ```bash
-git clone --single-branch -b clean-structure https://github.com/MounirZouhari/crazyfly.git
+git clone --single-branch -b main https://github.com/MounirZouhari/crazyfly.git
 cd crazyfly
 
 uv venv --python 3.11 .venv
